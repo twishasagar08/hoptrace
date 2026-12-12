@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HopTrace · Find the hop that broke a payment</title>
+  <meta name="description" content="HopTrace reads the API logs of a payment, walks the five hops from merchant to bank, and names who broke it, with the log lines that prove it.">
+  <link rel="canonical" href="https://twishasagar08.github.io/hoptrace/">
+  <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HopTrace · Find the hop that broke a payment">
+  <meta property="og:description" content="HopTrace reads the API logs of a payment, walks the five hops from merchant to bank, and names who broke it, with the log lines that prove it.">
+  <meta property="og:url" content="https://twishasagar08.github.io/hoptrace/">
+  <meta property="og:image" content="https://twishasagar08.github.io/hoptrace/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://twishasagar08.github.io/hoptrace/og.png">
+  <meta name="theme-color" content="#4316db">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="HopTrace home">
+      <svg viewBox="0 0 44 16" aria-hidden="true"><circle cx="4" cy="8" r="3.5"/><circle cx="16" cy="8" r="3.5"/><circle cx="28" cy="8" r="3.5"/><circle class="x" cx="40" cy="8" r="3.5"/><path d="M7.5 8h5M19.5 8h5"/><path class="x" d="M31.5 8h1.6M35 8h1.5"/></svg>
+      HopTrace
+    </a>
+    <nav aria-label="Sections">
+      <a href="#desk">The desk</a>
+      <a href="#how">How it decides</a>
+      <a href="#ask">Ask in SQL</a>
+    </nav>
+    <a class="gh" href="https://github.com/twishasagar08/hoptrace" target="_blank" rel="noreferrer" aria-label="GitHub repository">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>
+    </a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <h1 class="chain" aria-label="Find the hop that broke.">
+        <span class="word" style="--i:0" aria-hidden="true"><span class="t">Find</span><small>Customer</small></span>
+        <span class="link" style="--i:0" aria-hidden="true"></span>
+        <span class="word" style="--i:1" aria-hidden="true"><span class="t">the</span><small>Merchant</small></span>
+        <span class="link" style="--i:1" aria-hidden="true"></span>
+        <span class="word" style="--i:2" aria-hidden="true"><span class="t">hop</span><small>Orchestrator</small></span>
+        <span class="link" style="--i:2" aria-hidden="true"></span>
+        <span class="word" style="--i:3" aria-hidden="true"><span class="t">that</span><small>Gateway</small></span>
+        <span class="link broken" style="--i:3" aria-hidden="true"></span>
+        <span class="word" style="--i:4" aria-hidden="true"><span class="t crack" data-text="broke.">broke.</span><small>Bank</small></span>
+      </h1>
+      <div class="hero-foot">
+        <p class="lede">A payment passes through five parties. When it goes wrong, the merchant only sees "pending" or "failed". HopTrace reads the API logs, walks the path hop by hop, and names who broke it, with the log lines that prove it.</p>
+        <div class="cta">
+          <a class="btn light" href="#desk">Open the desk</a>
+          <a class="btn outline" href="#how">How it decides</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="desk" class="desk">
+      <div class="plate filebar">
+        <div class="file">
+          <div>
+            <b id="file-name">sample-logs.csv</b>
+            <span id="file-size">Loading the log file…</span>
+          </div>
+          <div class="file-actions">
+            <label class="btn" for="upload">Upload a log file (CSV)</label>
+            <input id="upload" type="file" accept=".csv,text/csv" hidden>
+            <a class="btn ghost" href="%BASE_URL%sample-logs.csv" download>Download the sample</a>
+          </div>
+        </div>
+        <p class="error" id="file-error" hidden></p>
+        <h2>Who caused the problems in this file</h2>
+        <div class="tiles" id="tiles"></div>
+        <div id="problems"></div>
+        <p class="quiet sim">The sample file is simulated. Every merchant, gateway and order in it is invented.</p>
+      </div>
+
+      <div class="grid">
+        <aside class="plate orders-plate">
+          <h2>Orders <span class="quiet" id="orders-count"></span></h2>
+          <div class="orders" id="orders"></div>
+        </aside>
+        <article class="plate case" id="case" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <section id="how" class="how">
+      <h2 class="big">How it decides</h2>
+      <p class="lede">No machine learning and no guessing. Three small SQL steps turn raw log lines into a verdict, and a rule book says what each verdict means. The same logs always give the same answer.</p>
+
+      <div class="steps">
+        <div class="plate step">
+          <h3>Label</h3>
+          <p>A raw log line only says "incoming POST" or "outgoing GET". The first view names what each line means in a payment: merchant request, payment call, status check, gateway webhook or merchant webhook.</p>
+          <details><summary>Show the SQL</summary><pre id="sql-label"></pre></details>
+        </div>
+        <div class="plate step">
+          <h3>Count</h3>
+          <p>The second view makes one row per order and counts plain facts: how many status checks were sent, how many came back PENDING, whether the gateway's webhook arrived, how many times the merchant's server failed.</p>
+          <details><summary>Show the SQL</summary><pre id="sql-count"></pre></details>
+        </div>
+        <div class="plate step">
+          <h3>Decide</h3>
+          <p>The third view walks the hops in the order a payment travels. The first hop that broke is the root cause, because everything after it is only a consequence. A SQL CASE does exactly this: it stops at the first line that is true.</p>
+          <details><summary>Show the SQL</summary><pre id="sql-decide"></pre></details>
+        </div>
+      </div>
+
+      <div class="plate">
+        <h2>The rule book</h2>
+        <p class="quiet">Read live from the database, so this table and the SQL can never disagree.</p>
+        <div id="rule-book"></div>
+      </div>
+
+      <div class="plate why">
+        <h2>Why rules and not a trained model</h2>
+        <ul>
+          <li><b>It has to be explained.</b> A merchant will ask "how do you know it was the gateway?". A rule points at the exact log lines. A model gives a score.</li>
+          <li><b>There is no training data.</b> A model needs thousands of logs already labelled with the true culprit. Payment failures follow a small number of known patterns that can be written down.</li>
+          <li><b>It must not change its mind.</b> The same logs must give the same verdict every time, and a new pattern is added as one more line in the rule book.</li>
+        </ul>
+        <p class="quiet">The only AI on this page is optional and comes after the verdict: it rewrites the finished case note as a reply to the merchant. It never chooses the culprit.</p>
+      </div>
+    </section>
+
+    <section id="ask" class="ask">
+      <h2 class="big">Ask in SQL</h2>
+      <p class="lede">The log file is in a real SQLite database inside this page. Query the raw lines or any of the three views.</p>
+      <div class="plate">
+        <div class="presets">
+          <button class="chip" data-sql="SELECT culprit, COUNT(*) AS orders&#10;FROM order_verdicts&#10;GROUP BY culprit&#10;ORDER BY orders DESC;">Orders per culprit</button>
+          <button class="chip" data-sql="SELECT substr(started_at, 12, 2) AS hour, culprit, COUNT(*) AS orders&#10;FROM order_verdicts&#10;WHERE culprit <> 'none'&#10;GROUP BY hour, culprit&#10;ORDER BY hour;">Problems by hour</button>
+          <button class="chip" data-sql="SELECT order_id, status_checks, pending_answers, final_status&#10;FROM order_facts&#10;WHERE final_status = 'PENDING';">Orders still pending</button>
+          <button class="chip" data-sql="SELECT order_id, url, res_code, latency_ms&#10;FROM log_steps&#10;WHERE step = 'PAYMENT_CALL'&#10;ORDER BY latency_ms DESC&#10;LIMIT 10;">Slowest gateway calls</button>
+        </div>
+        <label class="sr" for="sql-box">SQL query</label>
+        <textarea id="sql-box" spellcheck="false" rows="6">SELECT culprit, COUNT(*) AS orders
+FROM order_verdicts
+GROUP BY culprit
+ORDER BY orders DESC;</textarea>
+        <button class="btn" id="run-sql">Run the query</button>
+        <div id="sql-out"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built by Twisha V Sagar.</span>
+    <span>Tables: api_logs, log_steps, order_facts, order_verdicts, rule_book, hops.</span>
+  </footer>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

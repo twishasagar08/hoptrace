@@ -1,0 +1,46 @@
+-- STEP 3: DECIDE.
+-- Walk the five hops in the order a payment travels. The first hop that broke is the root cause,
+-- because everything after it is only a consequence.
+-- A CASE checks its WHEN lines from top to bottom and stops at the first one that is true,
+-- so the order of the lines below IS the order of the hops.
+
+CREATE VIEW order_verdicts AS
+SELECT decided.*,
+       rule_book.hop,
+       rule_book.culprit,
+       rule_book.title,
+       rule_book.why,
+       rule_book.next_step
+FROM (
+  SELECT order_facts.*,
+         CASE
+           -- Hop 1: merchant -> orchestrator
+           WHEN merchant_requests_rejected > 0                      THEN 'MERCHANT_BAD_REQUEST'
+           WHEN merchant_requests_crashed  > 0                      THEN 'ORCHESTRATOR_API_ERROR'
+
+           -- Hop 2: orchestrator -> gateway
+           WHEN payment_calls = 0                                   THEN 'CUSTOMER_LEFT_EARLY'
+           WHEN payment_calls_failed > 0                            THEN 'GATEWAY_TIMEOUT'
+
+           -- Hop 3: the customer and the bank
+           WHEN final_status = 'FAILED'
+                AND error_code IN ('INVALID_UPI_PIN', 'INSUFFICIENT_FUNDS', 'AUTHENTICATION_FAILED', 'USER_DROPPED')
+                                                                    THEN 'CUSTOMER_FAILED'
+           WHEN final_status = 'FAILED'                             THEN 'BANK_DECLINED'
+
+           -- Hop 4: gateway -> orchestrator (did the result come back, and on time?)
+           WHEN final_status = 'PENDING' AND gateway_webhooks_we_failed > 0 THEN 'ORCHESTRATOR_DROPPED_WEBHOOK'
+           WHEN final_status = 'PENDING' AND status_checks = 0      THEN 'ORCHESTRATOR_NEVER_CHECKED'
+           WHEN final_status = 'PENDING'                            THEN 'GATEWAY_STATUS_STUCK'
+           WHEN minutes_to_final_status > 15                        THEN 'GATEWAY_STATUS_LATE'
+
+           -- Hop 5: orchestrator -> merchant
+           WHEN merchant_webhooks = 0                               THEN 'ORCHESTRATOR_DID_NOT_NOTIFY'
+           WHEN merchant_webhooks_delivered = 0                     THEN 'MERCHANT_ENDPOINT_DOWN'
+           WHEN merchant_webhooks > merchant_webhooks_delivered     THEN 'MERCHANT_ENDPOINT_FLAKY'
+
+           ELSE 'HEALTHY'
+         END AS rule
+  FROM order_facts
+) AS decided
+JOIN rule_book ON rule_book.rule = decided.rule;

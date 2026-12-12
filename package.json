@@ -1,0 +1,26 @@
+{
+  "name": "hoptrace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Reads the API logs of a payment and names the hop that broke it: customer, merchant, orchestrator, gateway or bank.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.ts",
+    "sample": "node scripts/make-sample-logs.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/gabarito": "5.3.0",
+    "@fontsource-variable/geologica": "5.3.0",
+    "@fontsource-variable/reddit-mono": "5.3.0",
+    "sql.js": "1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/sql.js": "1.16.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.1"
+  }
+}
