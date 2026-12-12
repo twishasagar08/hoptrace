@@ -1,0 +1,3 @@
+timestamp,order_id,action,counterparty,method,url,res_code,latency_ms,req_body,res_body
+2026-11-05 10:48:49.000,DD261105-264033,INCOMING_REQUEST,merchant,POST,/orders,200,95,"{""amount"":516}","{""status"":""NEW""}"
+2026-11-05 10:48:55.000,DD261105-264033,INCOMING_REQUEST,merchant,POST,/txns,400,330,"{""payment_method"":""UPI""}","{""error"":""BAD_REQUEST"",""message"":""payment_method UPI is not enabled for this merchant""}"

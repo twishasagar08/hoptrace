@@ -56,24 +56,29 @@
       </div>
     </section>
 
-    <section id="desk" class="desk">
+    <section id="desk" class="desk single">
       <div class="plate filebar">
+        <h2>Pick a sample case</h2>
+        <p class="quiet pick-hint">Each sample is one log file with the logs of one order that has one problem.</p>
+        <div class="samples" id="samples"></div>
         <div class="file">
           <div>
-            <b id="file-name">sample-logs.csv</b>
-            <span id="file-size">Loading the log file…</span>
+            <b id="file-name">Loading…</b>
+            <span id="file-size"></span>
           </div>
           <div class="file-actions">
             <label class="btn" for="upload">Upload a log file (CSV)</label>
             <input id="upload" type="file" accept=".csv,text/csv" hidden>
-            <a class="btn ghost" href="%BASE_URL%sample-logs.csv" download>Download the sample</a>
+            <a class="btn ghost" id="download" download>Download this file</a>
           </div>
         </div>
         <p class="error" id="file-error" hidden></p>
-        <h2>Who caused the problems in this file</h2>
-        <div class="tiles" id="tiles"></div>
-        <div id="problems"></div>
-        <p class="quiet sim">The sample file is simulated. Every merchant, gateway and order in it is invented.</p>
+        <div id="summary">
+          <h2>Who caused the problems in this file</h2>
+          <div class="tiles" id="tiles"></div>
+          <div id="problems"></div>
+        </div>
+        <p class="quiet sim">The sample files are simulated. Every merchant, gateway and order in them is invented.</p>
       </div>
 
       <div class="grid">

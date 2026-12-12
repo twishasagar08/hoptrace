@@ -1,0 +1,7 @@
+timestamp,order_id,action,counterparty,method,url,res_code,latency_ms,req_body,res_body
+2026-11-05 15:12:31.000,AA261105-776204,INCOMING_REQUEST,merchant,POST,/orders,200,84,"{""amount"":867}","{""status"":""NEW""}"
+2026-11-05 15:12:38.000,AA261105-776204,INCOMING_REQUEST,merchant,POST,/txns,200,777,"{""payment_method"":""UPI""}","{""status"":""PENDING""}"
+2026-11-05 15:12:38.040,AA261105-776204,OUTGOING_REQUEST,gateway,POST,https://api.meridianpay.example/v1/payments,200,612,,"{""payment_id"":""PAY_322378"",""status"":""PENDING""}"
+2026-11-05 15:13:26.000,AA261105-776204,INCOMING_REQUEST,gateway,POST,/webhooks/meridian,500,25,"{""payment_id"":""PAY_322378"",""status"":""SUCCESS""}","{""error"":""internal error""}"
+2026-11-05 15:13:56.000,AA261105-776204,INCOMING_REQUEST,gateway,POST,/webhooks/meridian,500,59,"{""payment_id"":""PAY_322378"",""status"":""SUCCESS""}","{""error"":""internal error""}"
+2026-11-05 15:15:26.000,AA261105-776204,INCOMING_REQUEST,gateway,POST,/webhooks/meridian,500,72,"{""payment_id"":""PAY_322378"",""status"":""SUCCESS""}","{""error"":""internal error""}"

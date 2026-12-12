@@ -1,0 +1,5 @@
+timestamp,order_id,action,counterparty,method,url,res_code,latency_ms,req_body,res_body
+2026-11-05 16:18:28.000,KK261105-651865,INCOMING_REQUEST,merchant,POST,/orders,200,43,"{""amount"":2364}","{""status"":""NEW""}"
+2026-11-05 16:18:30.000,KK261105-651865,INCOMING_REQUEST,merchant,POST,/txns,200,814,"{""payment_method"":""UPI""}","{""status"":""PENDING""}"
+2026-11-05 16:18:30.040,KK261105-651865,OUTGOING_REQUEST,gateway,POST,https://api.kestrel.example/v1/payments,200,466,,"{""payment_id"":""PAY_333479"",""status"":""PENDING""}"
+2026-11-05 16:19:18.000,KK261105-651865,INCOMING_REQUEST,gateway,POST,/webhooks/kestrel,200,22,"{""payment_id"":""PAY_333479"",""status"":""SUCCESS""}","{""ack"":true}"

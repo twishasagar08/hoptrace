@@ -60,7 +60,7 @@ The rule book is a table in `sql/1_tables.sql`: one row per known problem, with 
 
 ### One order, by hand
 
-Order `DD261105-982813` in the sample file has 8 log lines:
+`public/samples/GATEWAY_STATUS_STUCK.csv` holds order `DD261105-551641`, 8 log lines:
 
 1. `POST /orders` from the merchant, answered 200. Hop 1 is fine.
 2. `POST /txns` from the merchant, answered 200. Hop 1 is fine.
@@ -79,9 +79,15 @@ The `CASE` passes hops 1 and 2, skips hop 3 (not FAILED), and stops at `final_st
 
 The only AI is optional and comes after the verdict: a button sends the finished case note to an AI model (Groq) to rewrite it as a reply to the merchant. It never chooses the culprit. The key is typed by the user and stays in their browser.
 
+## The sample files
+
+`public/samples/` has one CSV per rule, 14 in total, named after the rule (for example `GATEWAY_STATUS_STUCK.csv`). Each file holds the logs of **one order with one problem**, so each file has exactly one culprit. Pick one on the page, or open it in Excel and check the verdict by hand.
+
+The page can also read a file with many orders (upload it). Then it shows a summary of culprits and a list of orders to pick from.
+
 ## The log file
 
-A CSV with these columns (see `public/sample-logs.csv`, 384 lines, 61 orders):
+A CSV with these columns:
 
 | Column | Meaning |
 |---|---|
@@ -95,7 +101,7 @@ A CSV with these columns (see `public/sample-logs.csv`, 384 lines, 61 orders):
 | `latency_ms` | how long the answer took |
 | `req_body`, `res_body` | what was sent and what came back (JSON) |
 
-Open it in Excel, filter `order_id` to one order, and you can check any verdict by hand.
+If a file has many orders, filter `order_id` in Excel to see one order's lines.
 
 ## What is in the repo
 
@@ -116,8 +122,9 @@ src/
   main.ts     wires buttons to queries
   ai.ts       the optional AI reply
   types.ts    the shapes of the rows
-scripts/make-sample-logs.ts   writes the sample file (one scenario per rule)
-tests/diagnose.test.ts        checks every sample order gets the right culprit
+public/samples/               one log file per rule: one order, one problem
+scripts/make-sample-logs.ts   writes the sample files (one scenario per rule)
+tests/diagnose.test.ts        checks every sample file has one order and gets the right culprit
 ```
 
 All the deciding is in `sql/`. The TypeScript only loads the file, runs the SQL and shows the result. SQLite runs inside the browser (sql.js), so there is no server and no log file ever leaves the user's machine.
@@ -127,9 +134,9 @@ All the deciding is in `sql/`. The TypeScript only loads the file, runs the SQL 
 ```bash
 npm install
 npm run dev      # open the printed link
-npm test         # 7 tests
+npm test         # 19 tests
 npm run build    # checks the types and builds the site into dist/
-npm run sample   # rebuilds public/sample-logs.csv
+npm run sample   # rebuilds the files in public/samples/
 ```
 
 To query the data outside the page, open a terminal with `sqlite3` and run the four files in `sql/` in order, then import the CSV into `api_logs`.
@@ -139,7 +146,7 @@ To query the data outside the page, open a terminal with `sqlite3` and run the f
 1. Add a row to `rule_book` in `sql/1_tables.sql` (rule name, hop, culprit, title, why, next step).
 2. If it needs a new fact, add one `COUNT(CASE WHEN ...)` column in `sql/3_order_facts.sql`.
 3. Add one `WHEN ... THEN 'RULE_NAME'` line in `sql/4_order_verdicts.sql`, under the right hop.
-4. Add a scenario to `scripts/make-sample-logs.ts`, run `npm run sample`, then `npm test`.
+4. Add a scenario with the same name to `SCENARIOS` in `scripts/make-sample-logs.ts`, run `npm run sample`, then `npm test`. A test fails if a rule has no sample file.
 
 ## What it does not do
 

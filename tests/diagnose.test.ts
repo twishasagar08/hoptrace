@@ -7,7 +7,7 @@ import initSqlJs from "sql.js";
 import { parseCsv, readLogFile, writeLogFile } from "../src/csv.ts";
 import { buildDatabase, query } from "../src/db.ts";
 import type { LogRow, Verdict } from "../src/types.ts";
-import { buildSample } from "../scripts/make-sample-logs.ts";
+import { SCENARIOS, buildScenario } from "../scripts/make-sample-logs.ts";
 
 const read = (file: string) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const SETUP = ["sql/1_tables.sql", "sql/2_log_steps.sql", "sql/3_order_facts.sql", "sql/4_order_verdicts.sql"].map(read);
@@ -25,22 +25,21 @@ function line(time: string, action: string, counterparty: string, method: string
   };
 }
 
-test("the sample file on disk is the one the generator builds", () => {
-  assert.equal(read("public/sample-logs.csv"), writeLogFile(buildSample().rows));
+test("every rule in the rule book has its own sample file, and every sample file has a rule", () => {
+  const rules = query<{ rule: string }>(buildDatabase(SQL, SETUP, []), "SELECT rule FROM rule_book ORDER BY rule").map(r => r.rule);
+  const files = fs.readdirSync(new URL("../public/samples/", import.meta.url)).map(f => f.replace(".csv", "")).sort();
+  assert.deepEqual(files, rules);
 });
 
-test("every order in the sample file gets the verdict it was written for", () => {
-  const { expected } = buildSample();
-  const verdicts = verdictsFor(readLogFile(read("public/sample-logs.csv")));
-  assert.equal(verdicts.length, Object.keys(expected).length, "no order may be lost between the views");
-  for (const v of verdicts) assert.equal(v.rule, expected[v.order_id], `order ${v.order_id}`);
-});
-
-test("every rule in the rule book is exercised by the sample file", () => {
-  const db = buildDatabase(SQL, SETUP, buildSample().rows);
-  const unused = query(db, "SELECT rule FROM rule_book WHERE rule NOT IN (SELECT rule FROM order_verdicts)");
-  assert.deepEqual(unused, []);
-});
+for (const rule of Object.keys(SCENARIOS)) {
+  test(`samples/${rule}.csv: one order, and the SQL gives it ${rule}`, () => {
+    const file = read(`public/samples/${rule}.csv`);
+    assert.equal(file, writeLogFile(buildScenario(rule)), "the file on disk is the one the generator builds");
+    const verdicts = verdictsFor(readLogFile(file));
+    assert.equal(verdicts.length, 1, "exactly one order per file");
+    assert.equal(verdicts[0].rule, rule);
+  });
+}
 
 test("the first broken hop wins: a late gateway result beats a failing merchant webhook", () => {
   const [verdict] = verdictsFor([

@@ -1,0 +1,5 @@
+timestamp,order_id,action,counterparty,method,url,res_code,latency_ms,req_body,res_body
+2026-11-05 19:18:20.000,AA261105-326205,INCOMING_REQUEST,merchant,POST,/orders,200,59,"{""amount"":2174}","{""status"":""NEW""}"
+2026-11-05 19:18:28.000,AA261105-326205,INCOMING_REQUEST,merchant,POST,/txns,200,868,"{""payment_method"":""UPI""}","{""status"":""PENDING""}"
+2026-11-05 19:18:28.040,AA261105-326205,OUTGOING_REQUEST,gateway,POST,https://api.meridianpay.example/v1/payments,504,29831,,"{""error"":""GATEWAY_TIMEOUT""}"
+2026-11-05 19:18:59.000,AA261105-326205,OUTGOING_REQUEST,merchant,POST,https://hooks.autoanna.example/payments,200,95,"{""event"":""ORDER_FAILED""}","{""received"":true}"

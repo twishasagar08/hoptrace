@@ -1,0 +1,9 @@
+timestamp,order_id,action,counterparty,method,url,res_code,latency_ms,req_body,res_body
+2026-11-05 13:12:58.000,DD261105-551641,INCOMING_REQUEST,merchant,POST,/orders,200,69,"{""amount"":937}","{""status"":""NEW""}"
+2026-11-05 13:13:05.000,DD261105-551641,INCOMING_REQUEST,merchant,POST,/txns,200,763,"{""payment_method"":""UPI""}","{""status"":""PENDING""}"
+2026-11-05 13:13:05.040,DD261105-551641,OUTGOING_REQUEST,gateway,POST,https://api.cascadepg.example/v1/payments,200,862,,"{""payment_id"":""PAY_101817"",""status"":""PENDING""}"
+2026-11-05 13:14:05.000,DD261105-551641,OUTGOING_REQUEST,gateway,GET,https://api.cascadepg.example/v1/payments/PAY_101817/status,200,361,,"{""status"":""PENDING""}"
+2026-11-05 13:15:05.000,DD261105-551641,OUTGOING_REQUEST,gateway,GET,https://api.cascadepg.example/v1/payments/PAY_101817/status,200,598,,"{""status"":""PENDING""}"
+2026-11-05 13:17:05.000,DD261105-551641,OUTGOING_REQUEST,gateway,GET,https://api.cascadepg.example/v1/payments/PAY_101817/status,200,177,,"{""status"":""PENDING""}"
+2026-11-05 13:21:05.000,DD261105-551641,OUTGOING_REQUEST,gateway,GET,https://api.cascadepg.example/v1/payments/PAY_101817/status,200,246,,"{""status"":""PENDING""}"
+2026-11-05 13:28:05.000,DD261105-551641,OUTGOING_REQUEST,gateway,GET,https://api.cascadepg.example/v1/payments/PAY_101817/status,200,290,,"{""status"":""PENDING""}"

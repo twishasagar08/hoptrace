@@ -1,0 +1,2 @@
+timestamp,order_id,action,counterparty,method,url,res_code,latency_ms,req_body,res_body
+2026-11-05 14:24:37.000,DD261105-820935,INCOMING_REQUEST,merchant,POST,/orders,200,90,"{""amount"":440}","{""status"":""NEW""}"

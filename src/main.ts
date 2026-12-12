@@ -11,19 +11,35 @@ import { readLogFile } from "./csv.ts";
 import { buildDatabase, query } from "./db.ts";
 import { QUERIES, SETUP, startSqlite } from "./setup.ts";
 import type { Hop, LogStep, Verdict } from "./types.ts";
-import { caseFile, culpritTiles, orderList, problemsTable, resultTable, ruleBookTable } from "./view.ts";
+import { caseFile, culpritTiles, orderList, problemsTable, resultTable, ruleBookTable, sampleList } from "./view.ts";
 import type { ProblemRow, SummaryRow } from "./view.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const SAMPLE_URL = `${import.meta.env.BASE_URL}sample-logs.csv`;
+const sampleUrl = (rule: string) => `${import.meta.env.BASE_URL}samples/${rule}.csv`;
+const FIRST_SAMPLE = "GATEWAY_STATUS_STUCK";
 
 const SQL = await startSqlite();
+
+// An empty database, used only to read the rule book and the hops for the sample list and the rule book table.
+const reference = buildDatabase(SQL, Object.values(SETUP), []);
+const RULES = query<{ rule: string; hop: number | null; culprit: string; title: string }>(reference, "SELECT rule, hop, culprit, title FROM rule_book ORDER BY hop IS NULL, hop, rule");
+$("rule-book").innerHTML = ruleBookTable(RULES, query<Hop>(reference, "SELECT * FROM hops ORDER BY hop"));
+
 let db: Database;
+let activeSample: string | null = null;
 let verdicts: Verdict[] = [];
 let hops: Hop[] = [];
 
 // What the user has chosen on the page.
 const chosen = { culprit: null as string | null, rule: null as string | null, order: null as string | null };
+
+/** Loads one of the sample files. */
+async function loadSample(rule: string) {
+  const response = await fetch(sampleUrl(rule));
+  if (!response.ok) throw new Error(`samples/${rule}.csv answered ${response.status}`);
+  activeSample = rule;
+  load(await response.text(), `${rule}.csv`);
+}
 
 /** Builds a fresh database from a log file and shows it. */
 function load(csvText: string, fileName: string) {
@@ -37,7 +53,12 @@ function load(csvText: string, fileName: string) {
 
   $("file-name").textContent = fileName;
   $("file-size").textContent = `${rows.length.toLocaleString("en-IN")} log lines, ${verdicts.length} ${verdicts.length === 1 ? "order" : "orders"}`;
-  $("rule-book").innerHTML = ruleBookTable(query(db, "SELECT rule, hop, culprit, title FROM rule_book ORDER BY hop IS NULL, hop, rule"), hops);
+  const download = $<HTMLAnchorElement>("download");
+  download.hidden = activeSample === null;
+  if (activeSample) download.href = sampleUrl(activeSample);
+  $("samples").innerHTML = sampleList(RULES, activeSample);
+  // With one order in the file, the summary and the order list add nothing, so only the case is shown.
+  $("desk").classList.toggle("single", verdicts.length === 1);
   show();
 }
 
@@ -61,11 +82,16 @@ function show() {
 // ---------- clicks ----------
 document.addEventListener("click", async event => {
   const target = event.target as HTMLElement;
+  const sample = target.closest<HTMLElement>("[data-sample]");
   const tile = target.closest<HTMLElement>("[data-culprit]");
   const problem = target.closest<HTMLElement>("[data-rule]");
   const order = target.closest<HTMLElement>("[data-order]");
 
-  if (tile) { chosen.culprit = tile.dataset.culprit || null; chosen.rule = null; show(); }
+  if (sample) {
+    try { await loadSample(sample.dataset.sample!); $("file-error").hidden = true; }
+    catch (error) { $("file-error").textContent = `Could not load the sample. ${(error as Error).message}`; $("file-error").hidden = false; }
+  }
+  else if (tile) { chosen.culprit = tile.dataset.culprit || null; chosen.rule = null; show(); }
   else if (problem) { chosen.rule = chosen.rule === problem.dataset.rule ? null : problem.dataset.rule!; chosen.culprit = null; show(); }
   else if (order) {
     chosen.order = order.dataset.order!;
@@ -91,6 +117,7 @@ $<HTMLInputElement>("upload").addEventListener("change", async event => {
   const file = (event.target as HTMLInputElement).files?.[0];
   if (!file) return;
   try {
+    activeSample = null;
     load(await file.text(), file.name);
     $("file-error").hidden = true;
   } catch (error) {
@@ -131,12 +158,12 @@ $("sql-label").textContent = SETUP.logSteps.trim();
 $("sql-count").textContent = SETUP.orderFacts.trim();
 $("sql-decide").textContent = SETUP.orderVerdicts.trim();
 
-// ---------- start with the sample file ----------
+// ---------- start with the gateway case ----------
 try {
-  load(await (await fetch(SAMPLE_URL)).text(), "sample-logs.csv");
+  await loadSample(FIRST_SAMPLE);
   runSql();
 } catch (error) {
-  $("file-error").textContent = `Could not load the sample file. ${(error as Error).message}`;
+  $("file-error").textContent = `Could not load the sample. ${(error as Error).message}`;
   $("file-error").hidden = false;
 }
 document.documentElement.classList.add("ready");

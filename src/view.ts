@@ -17,6 +17,15 @@ export function culpritTiles(summary: SummaryRow[], total: number, active: strin
     + summary.map(row => tile(row.culprit, row.culprit === "none" ? "No problem" : PARTY[row.culprit], row.orders)).join("");
 }
 
+/** The sample cases: one button per rule in the rule book, each loading samples/<RULE>.csv. */
+export function sampleList(rules: { rule: string; culprit: string; title: string }[], active: string | null): string {
+  return rules.map(r => `
+    <button class="sample${r.rule === active ? " on" : ""}" data-sample="${r.rule}">
+      <span class="who${r.culprit === "none" ? " fine" : ""}">${PARTY[r.culprit]}</span>
+      <span>${esc(r.title)}</span>
+    </button>`).join("");
+}
+
 /** The table of problems found in the file. */
 export function problemsTable(problems: ProblemRow[], active: string | null): string {
   if (problems.length === 0) return `<p class="quiet">No problems found in this file.</p>`;
