@@ -9,7 +9,7 @@ export function hopState(hop: number, verdict: Verdict): HopState {
   if (verdict.hop === null) return "ok";
   if (hop === verdict.hop) return "broke";
   if (hop > verdict.hop) return "skipped";
-  // Hop 3 is "did the customer and bank approve": we cannot know that while the status is still PENDING.
+  // Hop 3 is "did the customer and both banks approve": we cannot know that while the status is still PENDING.
   return hop === 3 && verdict.final_status === "PENDING" ? "unknown" : "ok";
 }
 

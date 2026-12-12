@@ -19,7 +19,7 @@ Customer ··· Merchant ──1──▶ Orchestrator ──2──▶ Gateway 
 |---|---|---|
 | 1 | Merchant → Orchestrator | Did we accept the merchant's request? |
 | 2 | Orchestrator → Gateway | Did the gateway start the payment? |
-| 3 | Gateway → Bank | Did the customer and the bank approve it? |
+| 3 | Gateway → Bank | Did the customer and both banks approve it? |
 | 4 | Gateway → Orchestrator | Did the result reach us on time? |
 | 5 | Orchestrator → Merchant | Did the merchant get the result? |
 
@@ -48,7 +48,8 @@ The rule book is a table in `sql/1_tables.sql`: one row per known problem, with 
 | 2 | no payment call was ever made | Customer | `CUSTOMER_LEFT_EARLY` |
 | 2 | the payment call to the gateway got 5xx | Gateway | `GATEWAY_TIMEOUT` |
 | 3 | final status FAILED with a customer reason (wrong PIN, no balance, failed OTP, closed the page) | Customer | `CUSTOMER_FAILED` |
-| 3 | final status FAILED with any other reason | Bank | `BANK_DECLINED` |
+| 3 | final status FAILED with a receiver's-bank reason (`RECEIVER_BANK_DECLINED`, `RECEIVER_BANK_UNAVAILABLE`) | Bank (the merchant's) | `RECEIVER_BANK_DECLINED` |
+| 3 | final status FAILED with any other reason | Bank (the customer's) | `SENDER_BANK_DECLINED` |
 | 4 | still PENDING, and we answered the gateway's webhook with 5xx | Orchestrator | `ORCHESTRATOR_DROPPED_WEBHOOK` |
 | 4 | still PENDING, and we never sent a status check | Orchestrator | `ORCHESTRATOR_NEVER_CHECKED` |
 | 4 | still PENDING, status checks all answered PENDING, no webhook | Gateway | `GATEWAY_STATUS_STUCK` |
@@ -81,7 +82,7 @@ The only AI is optional and comes after the verdict: a button sends the finished
 
 ## The sample files
 
-`public/samples/` has one CSV per rule, 14 in total, named after the rule (for example `GATEWAY_STATUS_STUCK.csv`). Each file holds the logs of **one order with one problem**, so each file has exactly one culprit. Pick one on the page, or open it in Excel and check the verdict by hand.
+`public/samples/` has one CSV per rule, 15 in total, named after the rule (for example `GATEWAY_STATUS_STUCK.csv`). Each file holds the logs of **one order with one problem**, so each file has exactly one culprit. Pick one on the page, or open it in Excel and check the verdict by hand.
 
 The page can also read a file with many orders (upload it). Then it shows a summary of culprits and a list of orders to pick from.
 
@@ -134,7 +135,7 @@ All the deciding is in `sql/`. The TypeScript only loads the file, runs the SQL 
 ```bash
 npm install
 npm run dev      # open the printed link
-npm test         # 19 tests
+npm test         # 20 tests
 npm run build    # checks the types and builds the site into dist/
 npm run sample   # rebuilds the files in public/samples/
 ```
@@ -153,7 +154,8 @@ To query the data outside the page, open a terminal with `sqlite3` and run the f
 - It reads only the orchestrator's logs. It cannot see inside the gateway or the bank. For a stuck payment it says "the gateway never gave a final status"; whether money was really debited has to be confirmed on the gateway's dashboard.
 - It names one root cause per order: the first hop that broke.
 - The limits are fixed numbers: a result is "late" after 15 minutes, a webhook has "failed" if the answer is not 2xx.
-- It knows 13 problems. Anything else comes out as `HEALTHY`, so new patterns have to be added as rules.
+- A payment involves two banks: the customer's bank sends the money and the merchant's bank receives it. A failure is put on the merchant's bank only when the gateway's reason code says so; any other bank failure is put on the customer's bank, because that is where most refusals happen.
+- It knows 14 problems. Anything else comes out as `HEALTHY`, so new patterns have to be added as rules.
 - The sample data is simulated. It has not been run on real production logs.
 
 ## Publish

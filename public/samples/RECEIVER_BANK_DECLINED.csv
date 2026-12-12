@@ -1,0 +1,6 @@
+timestamp,order_id,action,counterparty,method,url,res_code,latency_ms,req_body,res_body
+2026-11-05 16:42:54.000,AA261105-772021,INCOMING_REQUEST,merchant,POST,/orders,200,91,"{""amount"":1915}","{""status"":""NEW""}"
+2026-11-05 16:43:02.000,AA261105-772021,INCOMING_REQUEST,merchant,POST,/txns,200,301,"{""payment_method"":""UPI""}","{""status"":""PENDING""}"
+2026-11-05 16:43:02.040,AA261105-772021,OUTGOING_REQUEST,gateway,POST,https://api.kestrel.example/v1/payments,200,851,,"{""payment_id"":""PAY_420505"",""status"":""PENDING""}"
+2026-11-05 16:43:50.000,AA261105-772021,INCOMING_REQUEST,gateway,POST,/webhooks/kestrel,200,48,"{""payment_id"":""PAY_420505"",""status"":""FAILED"",""error_code"":""RECEIVER_BANK_DECLINED""}","{""ack"":true}"
+2026-11-05 16:43:50.250,AA261105-772021,OUTGOING_REQUEST,merchant,POST,https://hooks.autoanna.example/payments,200,220,"{""event"":""ORDER_FAILED""}","{""received"":true}"

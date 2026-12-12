@@ -1,6 +1,0 @@
-timestamp,order_id,action,counterparty,method,url,res_code,latency_ms,req_body,res_body
-2026-11-05 15:30:28.000,KK261105-662511,INCOMING_REQUEST,merchant,POST,/orders,200,73,"{""amount"":779}","{""status"":""NEW""}"
-2026-11-05 15:30:32.000,KK261105-662511,INCOMING_REQUEST,merchant,POST,/txns,200,333,"{""payment_method"":""UPI""}","{""status"":""PENDING""}"
-2026-11-05 15:30:32.040,KK261105-662511,OUTGOING_REQUEST,gateway,POST,https://api.kestrel.example/v1/payments,200,766,,"{""payment_id"":""PAY_344154"",""status"":""PENDING""}"
-2026-11-05 15:31:20.000,KK261105-662511,INCOMING_REQUEST,gateway,POST,/webhooks/kestrel,200,82,"{""payment_id"":""PAY_344154"",""status"":""FAILED"",""error_code"":""BANK_DECLINED""}","{""ack"":true}"
-2026-11-05 15:31:20.250,KK261105-662511,OUTGOING_REQUEST,merchant,POST,https://hooks.kiranakart.example/payments,200,209,"{""event"":""ORDER_FAILED""}","{""received"":true}"

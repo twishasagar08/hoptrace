@@ -138,10 +138,16 @@ export const SCENARIOS: Record<string, Scenario> = {
     o.gatewayWebhook(APPROVED, "FAILED", "INVALID_UPI_PIN");
     o.merchantWebhook(APPROVED + 250, "ORDER_FAILED");
   } },
-  BANK_DECLINED: { merchant: "kiranakart", gateway: "kestrel", hour: 15.5, write(o) {
+  SENDER_BANK_DECLINED: { merchant: "kiranakart", gateway: "kestrel", hour: 15.5, write(o) {
     o.merchantCreatesOrder(); o.merchantStartsPayment(); o.paymentCall();
     o.statusChecksUntil(APPROVED);
-    o.gatewayWebhook(APPROVED, "FAILED", "BANK_DECLINED");
+    o.gatewayWebhook(APPROVED, "FAILED", "SENDER_BANK_DECLINED");
+    o.merchantWebhook(APPROVED + 250, "ORDER_FAILED");
+  } },
+  RECEIVER_BANK_DECLINED: { merchant: "autoanna", gateway: "kestrel", hour: 16.7, write(o) {
+    o.merchantCreatesOrder(); o.merchantStartsPayment(); o.paymentCall();
+    o.statusChecksUntil(APPROVED);
+    o.gatewayWebhook(APPROVED, "FAILED", "RECEIVER_BANK_DECLINED");
     o.merchantWebhook(APPROVED + 250, "ORDER_FAILED");
   } },
   ORCHESTRATOR_DROPPED_WEBHOOK: { merchant: "autoanna", gateway: "meridian", hour: 15.2, write(o) {

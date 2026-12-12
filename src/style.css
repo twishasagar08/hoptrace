@@ -141,7 +141,7 @@ main { padding: 0 clamp(18px, 4vw, 56px); max-width: 1440px; margin: 0 auto; }
 .desk { display: grid; gap: 20px; padding-bottom: 72px; }
 .desk > *, .how > *, .ask > *, .grid > * { min-width: 0; }
 .pick-hint { margin: -8px 0 14px; font-size: 14px; }
-.samples { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.samples { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .sample {
   display: grid; gap: 6px; justify-items: start; align-content: start; padding: 12px 14px; text-align: left; font-size: 14px; line-height: 1.35; cursor: pointer;
   background: #fff; border: 1px solid var(--line); border-radius: 14px; transition: border-color .15s, transform .15s, background .15s;
@@ -297,8 +297,7 @@ textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid va
 footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px clamp(18px, 4vw, 56px) 40px; font-size: 14px; opacity: .8; border-top: 1px solid rgb(255 255 255 / .16); }
 
 /* ---------- small screens ---------- */
-@media (max-width: 1280px) { .samples { grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 13px; } }
-@media (max-width: 1100px) { .samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sample:last-child:nth-child(odd) { grid-column: span 2; } }
 @media (max-width: 900px) {
   .nav nav { display: none; }
   .gh { margin-left: auto; }

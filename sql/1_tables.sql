@@ -26,7 +26,7 @@ CREATE TABLE hops (
 INSERT INTO hops VALUES
   (1, 'merchant',     'orchestrator', 'Did we accept the merchant''s request?',       'Yes. Every request from the merchant got a success answer.'),
   (2, 'orchestrator', 'gateway',      'Did the gateway start the payment?',            'Yes. The gateway answered in {payment_call_ms} ms.'),
-  (3, 'gateway',      'bank',         'Did the customer and the bank approve it?',     'Yes. The gateway reported {final_status}.'),
+  (3, 'gateway',      'bank',         'Did the customer and both banks approve it?',   'Yes. The gateway reported {final_status}.'),
   (4, 'gateway',      'orchestrator', 'Did the result reach us on time?',              'Yes. {final_status} reached us {waited} after the order was created.'),
   (5, 'orchestrator', 'merchant',     'Did the merchant get the result?',              'Yes. The merchant''s server confirmed our webhook.');
 
@@ -66,10 +66,15 @@ INSERT INTO rule_book VALUES
    'The gateway reported FAILED with the reason {error_code}. That reason is on the customer''s side: a wrong PIN, not enough balance, a failed OTP, or they closed the page.',
    'Nothing to fix on our side. The merchant can ask the customer to try again.'),
 
-  ('BANK_DECLINED', 3, 'bank',
-   'The bank declined the payment',
-   'The gateway reported FAILED with the reason {error_code}. The customer did their part and the bank refused, or the bank was unavailable.',
-   'Ask the gateway whether this bank is having trouble. If one bank fails a lot, the merchant can suggest another payment method to customers.'),
+  ('SENDER_BANK_DECLINED', 3, 'bank',
+   'The customer''s bank (the sender''s bank) refused the payment',
+   'The gateway reported FAILED with the reason {error_code}. The customer did their part, but their own bank refused to release the money or was unavailable.',
+   'Ask the gateway whether this bank is failing for other customers too. The customer can retry with another bank account or payment method.'),
+
+  ('RECEIVER_BANK_DECLINED', 3, 'bank',
+   'The merchant''s bank (the receiver''s bank) refused the payment',
+   'The gateway reported FAILED with the reason {error_code}. The customer''s bank approved, but the merchant''s bank refused to take the money or was unavailable.',
+   'Ask the gateway whether other payments to this merchant failed in the same way. If they did, the merchant should check its bank account (the one it receives money in) with its bank.'),
 
   ('ORCHESTRATOR_DROPPED_WEBHOOK', 4, 'orchestrator',
    'The gateway told us the result and we failed to save it',

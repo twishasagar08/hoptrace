@@ -22,11 +22,14 @@ FROM (
            WHEN payment_calls = 0                                   THEN 'CUSTOMER_LEFT_EARLY'
            WHEN payment_calls_failed > 0                            THEN 'GATEWAY_TIMEOUT'
 
-           -- Hop 3: the customer and the bank
+           -- Hop 3: the customer and the two banks (the customer's bank sends the money, the merchant's bank receives it)
            WHEN final_status = 'FAILED'
                 AND error_code IN ('INVALID_UPI_PIN', 'INSUFFICIENT_FUNDS', 'AUTHENTICATION_FAILED', 'USER_DROPPED')
                                                                     THEN 'CUSTOMER_FAILED'
-           WHEN final_status = 'FAILED'                             THEN 'BANK_DECLINED'
+           WHEN final_status = 'FAILED'
+                AND error_code IN ('RECEIVER_BANK_DECLINED', 'RECEIVER_BANK_UNAVAILABLE')
+                                                                    THEN 'RECEIVER_BANK_DECLINED'
+           WHEN final_status = 'FAILED'                             THEN 'SENDER_BANK_DECLINED'  -- any other failure reason
 
            -- Hop 4: gateway -> orchestrator (did the result come back, and on time?)
            WHEN final_status = 'PENDING' AND gateway_webhooks_we_failed > 0 THEN 'ORCHESTRATOR_DROPPED_WEBHOOK'
