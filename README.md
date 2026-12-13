@@ -2,7 +2,7 @@
 
 **Find the hop that broke a payment.**
 
-Live: https://twishasagar08.github.io/hoptrace/
+Live: https://hoptrace-olive.vercel.app/
 
 A payment passes through five parties. When it goes wrong, the merchant only sees "pending" or "failed" and asks the payment company's support team what happened. HopTrace reads the API logs of the payment, walks the path hop by hop, and names who broke it (customer, merchant, orchestrator, gateway or bank), with the log lines that prove it.
 
@@ -160,4 +160,4 @@ To query the data outside the page, open a terminal with `sqlite3` and run the f
 
 ## Publish
 
-The site is the `dist/` folder, served by GitHub Pages from the `gh-pages` branch.
+The site is the `dist/` folder. Vercel builds and deploys it from the `main` branch on every push (build command `npm run build`, output folder `dist`).
