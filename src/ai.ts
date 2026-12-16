@@ -11,6 +11,7 @@ You get a case note written for the support team. "Culprit" is who caused the pr
 
 The reader is the merchant. Wherever the case note says "the merchant" or "the merchant's", write "you" or "your" (so "the merchant's bank" is "your bank").
 "We" and "our" mean only the support team's company, never the merchant or their bank.
+Status checks, payment calls and webhooks to or from the gateway are always ours ("our status checks"), never the merchant's.
 
 Write the reply like this:
 - Say in plain words what happened to their order.
