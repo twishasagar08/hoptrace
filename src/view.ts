@@ -102,7 +102,7 @@ export function caseFile(verdict: Verdict, hops: Hop[], lines: LogStep[]): strin
 
     <div class="verdict${fine ? " fine" : ""}">
       <div class="culprit"><span>Culprit</span><strong>${PARTY[verdict.culprit]}</strong></div>
-      <div class="finding"><h3>${esc(verdict.title)}</h3><p>${esc(verdict.why)}</p></div>
+      <div class="finding"><h3>${esc(verdict.title)}</h3><p>${esc(fill(verdict.why, verdict))}</p></div>
     </div>
 
     ${pathDiagram(verdict)}

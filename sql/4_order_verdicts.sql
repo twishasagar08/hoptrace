@@ -10,17 +10,11 @@ SELECT decided.*,
        rule_book.hop,
        rule_book.culprit,
        rule_book.title,
-       -- fill each {gap} in the sentence with this order's value (COALESCE, because REPLACE with NULL gives NULL)
-       REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(rule_book.why,
-         '{final_status}',               final_status),
-         '{waited}',                     waited),
-         '{error_code}',                 COALESCE(error_code, 'none')),
-         '{status_checks}',              status_checks),
-         '{pending_answers}',            pending_answers),
-         '{payment_call_ms}',            COALESCE(payment_call_ms, 0)),
-         '{merchant_webhooks}',          merchant_webhooks),
-         '{merchant_requests_rejected}', merchant_requests_rejected),
-         '{gateway_webhooks_we_failed}', gateway_webhooks_we_failed) AS why,
+       -- put this order's values into the {gaps} of the sentence (other gaps are filled on the page)
+       REPLACE(REPLACE(REPLACE(rule_book.why,
+         '{final_status}',    final_status),
+         '{waited}',          waited),
+         '{pending_answers}', pending_answers) AS why,
        rule_book.next_step
 FROM (
   SELECT order_facts.*,

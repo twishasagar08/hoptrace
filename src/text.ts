@@ -24,8 +24,8 @@ export function esc(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 }
 
-/** Fills {column_name} in a hop sentence (the hops table) with that column's value for this order.
- *  The rule book's "why" sentence is already filled by the SQL in sql/4_order_verdicts.sql. */
+/** Fills any {column_name} still left in a sentence with that column's value for this order.
+ *  The SQL view fills {final_status}, {waited} and {pending_answers}; this fills the rest. */
 export function fill(template: string, verdict: Verdict): string {
   const values: Record<string, unknown> = { ...verdict };
   return template.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? "?"));
@@ -65,7 +65,7 @@ export function caseNote(verdict: Verdict, lines: LogStep[]): string {
     `Order: ${verdict.order_id}`,
     `Culprit: ${PARTY[verdict.culprit]}`,
     `Finding: ${verdict.title}`,
-    `Why: ${verdict.why}`,
+    `Why: ${fill(verdict.why, verdict)}`,
     evidence.length > 0 ? "Evidence:" : "Evidence: no log line exists for the hop that broke, which is the finding itself.",
     ...evidence.map(l => `  ${day(l.timestamp)} ${clock(l.timestamp)}  ${STEP[l.step].name}  ${l.method} ${l.url}  answered ${l.res_code} in ${l.latency_ms} ms  ${said(l)}`),
     `Next step: ${verdict.next_step}`,
