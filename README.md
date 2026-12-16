@@ -78,7 +78,9 @@ The `CASE` passes hops 1 and 2, skips hop 3 (not FAILED), and stops at `final_st
 - **There is no training data.** A model needs thousands of logs already labelled with the true culprit. Payment failures follow a small number of known patterns that can be written down.
 - **It must not change its mind.** The same logs must give the same verdict every time. A new pattern is one more row in the rule book and one more `WHEN` line.
 
-The only AI is optional and comes after the verdict: a button sends the finished case note to an AI model (Groq) to rewrite it as a reply to the merchant. It never chooses the culprit. The key is typed by the user and stays in their browser.
+The only AI comes after the verdict: it rewrites the finished case note as a reply to the merchant. It never chooses the culprit.
+
+The replies are written ahead of time, not live. `npm run replies` sends each sample's case note to OpenAI (`gpt-5.4-mini`) with the instructions in `src/ai.ts`, and saves the answers in `public/replies.json`. The website only reads that file, so no API key is ever sent to a browser or stored in the repo. A test fails if a case note or the instructions change without the replies being rewritten.
 
 ## The sample files
 
@@ -121,10 +123,13 @@ src/
   path.ts     draws the five-party diagram
   view.ts     builds the HTML
   main.ts     wires buttons to queries
-  ai.ts       the optional AI reply
+  ai.ts       the AI instructions and the OpenAI call (used only by the replies script)
   types.ts    the shapes of the rows
 public/samples/               one log file per rule: one order, one problem
 scripts/make-sample-logs.ts   writes the sample files (one scenario per rule)
+scripts/write-replies.ts      writes the AI replies into public/replies.json
+scripts/case-notes.ts         builds each sample's case note (shared by the replies script and the tests)
+public/replies.json           the saved AI replies, one per sample
 tests/diagnose.test.ts        checks every sample file has one order and gets the right culprit
 ```
 
@@ -135,9 +140,10 @@ All the deciding is in `sql/`. The TypeScript only loads the file, runs the SQL 
 ```bash
 npm install
 npm run dev      # open the printed link
-npm test         # 20 tests
+npm test         # 21 tests
 npm run build    # checks the types and builds the site into dist/
 npm run sample   # rebuilds the files in public/samples/
+OPENAI_API_KEY=... npm run replies   # rewrites public/replies.json (only replies whose case note or instructions changed)
 ```
 
 To query the data outside the page, open a terminal with `sqlite3` and run the four files in `sql/` in order, then import the CSV into `api_logs`.

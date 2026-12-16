@@ -8,6 +8,8 @@ import { parseCsv, readLogFile, writeLogFile } from "../src/csv.ts";
 import { buildDatabase, query } from "../src/db.ts";
 import type { LogRow, Verdict } from "../src/types.ts";
 import { SCENARIOS, buildScenario } from "../scripts/make-sample-logs.ts";
+import { fingerprint, sampleCaseNotes } from "../scripts/case-notes.ts";
+import type { SavedReply } from "../src/ai.ts";
 
 const read = (file: string) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const SETUP = ["sql/1_tables.sql", "sql/2_log_steps.sql", "sql/3_order_facts.sql", "sql/4_order_verdicts.sql"].map(read);
@@ -71,4 +73,13 @@ test("the CSV reader keeps JSON bodies that contain commas and quotes", () => {
 
 test("a file with a missing column is refused with a clear message", () => {
   assert.throws(() => readLogFile("timestamp,order_id\n2026-11-05 10:00:00,X\n"), /missing these columns: action/);
+});
+
+test("every sample case has a saved AI reply, written from its current case note and instructions", async () => {
+  const replies: Record<string, SavedReply> = JSON.parse(read("public/replies.json"));
+  for (const [rule, note] of Object.entries(await sampleCaseNotes())) {
+    assert.ok(replies[rule], `no reply for ${rule}: run npm run replies`);
+    assert.equal(replies[rule].note, note, `${rule}: the case note changed, run npm run replies`);
+    assert.equal(replies[rule].fingerprint, fingerprint(note), `${rule}: the model or instructions changed, run npm run replies`);
+  }
 });

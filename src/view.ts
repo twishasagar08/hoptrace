@@ -122,8 +122,6 @@ export function caseFile(verdict: Verdict, hops: Hop[], lines: LogStep[]): strin
       <button class="btn" id="draft-reply">Draft a reply to the merchant with AI</button>
     </div>
     <div class="ai" id="ai" hidden>
-      <label for="ai-key">Groq API key. It is saved in this browser only and sent only to Groq.</label>
-      <input id="ai-key" type="password" autocomplete="off" placeholder="gsk_...">
       <p class="ai-status" id="ai-status"></p>
       <pre class="note reply" id="reply" hidden></pre>
     </div>`;

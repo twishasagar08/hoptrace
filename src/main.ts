@@ -6,7 +6,7 @@ import "@fontsource-variable/reddit-mono";
 import "./style.css";
 
 import type { Database } from "sql.js";
-import { draftReply, saveKey, savedKey } from "./ai.ts";
+import type { SavedReply } from "./ai.ts";
 import { readLogFile } from "./csv.ts";
 import { buildDatabase, query } from "./db.ts";
 import { QUERIES, SETUP, startSqlite } from "./setup.ts";
@@ -76,7 +76,6 @@ function show() {
   if (!verdict) { $("case").innerHTML = `<p class="quiet">Pick an order to see its case.</p>`; return; }
   const lines = query<LogStep>(db, QUERIES.timeline, { ":order_id": verdict.order_id });
   $("case").innerHTML = caseFile(verdict, hops, lines);
-  $<HTMLInputElement>("ai-key").value = savedKey();
 }
 
 // ---------- clicks ----------
@@ -126,21 +125,24 @@ $<HTMLInputElement>("upload").addEventListener("change", async event => {
   }
 });
 
-// ---------- optional AI reply ----------
+// ---------- AI reply to the merchant ----------
+// The replies were written ahead of time by scripts/write-replies.ts and saved in public/replies.json,
+// so the page never needs an API key.
+let savedReplies: Promise<Record<string, SavedReply>> | null = null;
+
 async function writeReply() {
   $("ai").hidden = false;
-  const key = $<HTMLInputElement>("ai-key").value.trim();
   const status = $("ai-status"), reply = $("reply");
-  if (!key) { status.textContent = "Paste a key above, then press the button again. Without a key, the case note is still complete."; return; }
-  saveKey(key);
-  status.textContent = "Writing the reply from the case note…";
-  try {
-    reply.textContent = await draftReply($("note").textContent ?? "", key);
-    reply.hidden = false;
-    status.textContent = "Written by AI from the case note above. Read it before you send it.";
-  } catch (error) {
-    status.textContent = (error as Error).message;
+  savedReplies ??= fetch(`${import.meta.env.BASE_URL}replies.json`).then(r => r.json());
+  const saved = activeSample ? (await savedReplies)[activeSample] : undefined;
+  if (!saved) {
+    status.textContent = "AI replies are written in advance for the sample cases. For your own file, copy the case note above.";
+    reply.hidden = true;
+    return;
   }
+  reply.textContent = saved.reply;
+  reply.hidden = false;
+  status.textContent = "Written by AI (OpenAI gpt-5.4-mini) from the case note above. The culprit was decided by the SQL rules, not by the AI.";
 }
 
 // ---------- ask your own question in SQL ----------
