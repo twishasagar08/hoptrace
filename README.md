@@ -35,7 +35,7 @@ There is no machine learning. The decision is made by three small SQL views, eac
 |---|---|---|
 | Label | `sql/2_log_steps.sql` | A raw log line only says "incoming POST" or "outgoing GET". This view names what each line means: merchant request, payment call, status check, gateway webhook or merchant webhook. |
 | Count | `sql/3_order_facts.sql` | One row per order. Counts plain facts: status checks sent, how many came back PENDING, the final status, minutes until the final status arrived, webhook attempts to the merchant and how many were accepted. |
-| Decide | `sql/4_order_verdicts.sql` | One `CASE` that checks the hops from 1 to 5 and stops at the first problem. It gives a rule name, which is joined to the rule book for the culprit and the explanation. |
+| Decide | `sql/4_order_verdicts.sql` | One `CASE` that checks the hops from 1 to 5 and stops at the first problem. It gives a rule name, which is joined to the rule book for the culprit and the explanation. `REPLACE` fills the `{gaps}` in the explanation with the order's own numbers, so the view returns finished sentences. |
 
 The rule book is a table in `sql/1_tables.sql`: one row per known problem, with the hop, the culprit, a title, a "why" sentence and a next step.
 
@@ -119,7 +119,7 @@ src/
   csv.ts      reads the CSV file
   db.ts       puts the rows into SQLite and runs queries
   setup.ts    starts SQLite in the browser, loads the SQL files
-  text.ts     fills the rule book sentences with the order's numbers
+  text.ts     small text helpers: labels, times, the case note
   path.ts     draws the five-party diagram
   view.ts     builds the HTML
   main.ts     wires buttons to queries

@@ -3,16 +3,34 @@
 -- because everything after it is only a consequence.
 -- A CASE checks its WHEN lines from top to bottom and stops at the first one that is true,
 -- so the order of the lines below IS the order of the hops.
+-- Last, the rule book's "why" sentence gets this order's numbers put into its {gaps}.
 
 CREATE VIEW order_verdicts AS
 SELECT decided.*,
        rule_book.hop,
        rule_book.culprit,
        rule_book.title,
-       rule_book.why,
+       -- fill each {gap} in the sentence with this order's value (COALESCE, because REPLACE with NULL gives NULL)
+       REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(rule_book.why,
+         '{final_status}',               final_status),
+         '{waited}',                     waited),
+         '{error_code}',                 COALESCE(error_code, 'none')),
+         '{status_checks}',              status_checks),
+         '{pending_answers}',            pending_answers),
+         '{payment_call_ms}',            COALESCE(payment_call_ms, 0)),
+         '{merchant_webhooks}',          merchant_webhooks),
+         '{merchant_requests_rejected}', merchant_requests_rejected),
+         '{gateway_webhooks_we_failed}', gateway_webhooks_we_failed) AS why,
        rule_book.next_step
 FROM (
   SELECT order_facts.*,
+         -- how long until the final status reached us, in words: "54 seconds", "12.5 minutes", "23 hours"
+         CASE
+           WHEN minutes_to_final_status IS NULL THEN 'an unknown time'
+           WHEN minutes_to_final_status < 1     THEN CAST(ROUND(minutes_to_final_status * 60) AS INTEGER) || ' seconds'
+           WHEN minutes_to_final_status < 90    THEN minutes_to_final_status || ' minutes'
+           ELSE CAST(ROUND(minutes_to_final_status / 60) AS INTEGER) || ' hours'
+         END AS waited,
          CASE
            -- Hop 1: merchant -> orchestrator
            WHEN merchant_requests_rejected > 0                      THEN 'MERCHANT_BAD_REQUEST'

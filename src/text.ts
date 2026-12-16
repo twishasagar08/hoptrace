@@ -24,17 +24,10 @@ export function esc(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 }
 
-/** 3.2 -> "3.2 minutes", 1634 -> "27 hours" */
-export function waited(minutes: number | null): string {
-  if (minutes == null) return "an unknown time";
-  if (minutes < 1) return `${Math.round(minutes * 60)} seconds`;
-  if (minutes < 90) return `${minutes} minutes`;
-  return `${Math.round(minutes / 60)} hours`;
-}
-
-/** Fills {column_name} in a rule book sentence with that column's value for this order. */
+/** Fills {column_name} in a hop sentence (the hops table) with that column's value for this order.
+ *  The rule book's "why" sentence is already filled by the SQL in sql/4_order_verdicts.sql. */
 export function fill(template: string, verdict: Verdict): string {
-  const values: Record<string, unknown> = { ...verdict, waited: waited(verdict.minutes_to_final_status) };
+  const values: Record<string, unknown> = { ...verdict };
   return template.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? "?"));
 }
 
@@ -72,7 +65,7 @@ export function caseNote(verdict: Verdict, lines: LogStep[]): string {
     `Order: ${verdict.order_id}`,
     `Culprit: ${PARTY[verdict.culprit]}`,
     `Finding: ${verdict.title}`,
-    `Why: ${fill(verdict.why, verdict)}`,
+    `Why: ${verdict.why}`,
     evidence.length > 0 ? "Evidence:" : "Evidence: no log line exists for the hop that broke, which is the finding itself.",
     ...evidence.map(l => `  ${day(l.timestamp)} ${clock(l.timestamp)}  ${STEP[l.step].name}  ${l.method} ${l.url}  answered ${l.res_code} in ${l.latency_ms} ms  ${said(l)}`),
     `Next step: ${verdict.next_step}`,

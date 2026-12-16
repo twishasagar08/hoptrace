@@ -44,6 +44,7 @@ export interface Verdict {
   minutes_to_final_status: number | null;
   merchant_webhooks: number;
   merchant_webhooks_delivered: number;
+  waited: string;       // minutes_to_final_status in words, e.g. "23 hours"
   rule: string;
   hop: number | null;   // the hop that broke, or null when nothing broke
   culprit: Culprit;

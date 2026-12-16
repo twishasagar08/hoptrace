@@ -83,3 +83,12 @@ test("every sample case has a saved AI reply, written from its current case note
     assert.equal(replies[rule].fingerprint, fingerprint(note), `${rule}: the model or instructions changed, run npm run replies`);
   }
 });
+
+test("the view fills every {gap} in the why sentence with the order's values", () => {
+  for (const rule of Object.keys(SCENARIOS)) {
+    const [verdict] = verdictsFor(buildScenario(rule));
+    assert.doesNotMatch(verdict.why, /[{}]/, `${rule}: ${verdict.why}`);
+  }
+  const [late] = verdictsFor(buildScenario("GATEWAY_STATUS_LATE"));
+  assert.match(late.why, /^The final status SUCCESS reached us 23 hours after the order was created\. Before that, the gateway answered PENDING to 5 of our status checks\./);
+});
