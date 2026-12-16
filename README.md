@@ -8,7 +8,7 @@ A payment passes through five parties. When it goes wrong, the merchant only see
 
 All merchants, gateways, orders and logs in this repo are invented.
 
-## The idea in one picture
+## The idea in one picture 
 
 ```
 Customer ··· Merchant ──1──▶ Orchestrator ──2──▶ Gateway ──3──▶ Bank
